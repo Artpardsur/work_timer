@@ -17,10 +17,14 @@ APP_NAME = "WorkTimer"
 
 DEFAULT_SETTINGS = {
     "work_minutes": 30.0,
-    "blink_minutes": 10.0,
-    "break_minutes": 5.0,
+    "blink_minutes": 20.0,       # правило 20-20-20 для глаз
+    "break_minutes": 5.0,        # как часто повторять «пора встать»
+    "water_minutes": 60.0,       # 0 — не напоминать о воде
+    "away_minutes": 2.0,         # столько без мыши и клавиатуры = отошёл
     "sound": True,
     "long_blink_sound": False,
+    "body_breaks": 6,            # столько перерывов за день — дело «Тело» сделано
+    "plan_file": "",             # JSON со списком дел; пусто — не отмечать
 }
 
 
@@ -36,6 +40,10 @@ def settings_file() -> Path:
 
 def sessions_file() -> Path:
     return data_dir() / "sessions.json"
+
+
+def days_file() -> Path:
+    return data_dir() / "days.json"
 
 
 def _read_json(path: Path, default):
@@ -98,17 +106,44 @@ def load_sessions() -> List[Dict]:
     return sessions if isinstance(sessions, list) else []
 
 
+def load_days() -> Dict[str, Dict]:
+    days = _read_json(days_file(), {})
+    return days if isinstance(days, dict) else {}
+
+
+def add_to_day(day: str, worked_seconds: float = 0.0, breaks: int = 0) -> Dict:
+    """Дописать к итогам дня сразу, не дожидаясь закрытия программы.
+
+    Автозапуск значит, что программу чаще всего закрывает выключение
+    компьютера, а тогда до записи сеанса дело не доходит.
+    """
+    days = load_days()
+    entry = days.setdefault(day, {"worked_seconds": 0.0, "breaks_taken": 0})
+    entry["worked_seconds"] = round(float(entry.get("worked_seconds", 0)) + worked_seconds, 1)
+    entry["breaks_taken"] = int(entry.get("breaks_taken", 0)) + breaks
+    for old in sorted(days)[:-400]:  # хватит с запасом на год
+        del days[old]
+    _write_json(days_file(), days)
+    return entry
+
+
 def daily_report(limit: int = 7) -> List[Dict]:
-    """Сводка по дням, свежие сверху."""
+    """Сводка по дням, свежие сверху. Дни из days.json главнее старой истории."""
     by_day: Dict[str, Dict] = defaultdict(
         lambda: {"worked_seconds": 0.0, "breaks_taken": 0, "sessions": 0}
     )
+    days = load_days()
+    for day, values in days.items():
+        by_day[day]["worked_seconds"] = float(values.get("worked_seconds", 0))
+        by_day[day]["breaks_taken"] = int(values.get("breaks_taken", 0))
     for session in load_sessions():
-        day = by_day[session.get("date", "?")]
-        day["worked_seconds"] += float(session.get("worked_seconds", 0))
-        day["breaks_taken"] += int(session.get("breaks_taken", 0))
-        day["sessions"] += 1
+        if session.get("date") in days:
+            continue
+        row = by_day[session.get("date", "?")]
+        row["worked_seconds"] += float(session.get("worked_seconds", 0))
+        row["breaks_taken"] += int(session.get("breaks_taken", 0))
+        row["sessions"] += 1
 
-    rows = [{"date": date, **values} for date, values in by_day.items()]
+    rows = [{"date": day, **values} for day, values in by_day.items()]
     rows.sort(key=lambda row: row["date"], reverse=True)
     return rows[:limit]

@@ -27,7 +27,9 @@ SOUNDS_DIR = _sounds_dir()
 # о моргании — короткий системный звук. Включается в настройках.
 SOUND_FILES = {
     "blink": None,
+    "water": None,
     "break_start": SOUNDS_DIR / "break_start.wav",
+    "break_nag": SOUNDS_DIR / "break_start.wav",
     "break_end": SOUNDS_DIR / "break_end.wav",
 }
 
@@ -74,9 +76,12 @@ def play(sound_key: str, use_long_blink: bool = False) -> None:
 
 
 MESSAGES = {
-    "blink": ("👁 Моргните", "Оторвитесь от экрана и посмотрите вдаль 20 секунд."),
-    "break_start": ("🧘 Перерыв", "Встаньте и разомнитесь."),
+    "blink": ("👁 Глаза", "Посмотри вдаль 20 секунд и поморгай."),
+    "water": ("💧 Вода", "Пара глотков воды."),
+    "break_start": ("🧍 Пора встать", "Отойди от компьютера на 2 минуты — таймер сам заметит."),
+    "break_nag": ("🧍 Всё ещё сидишь", "Встань хотя бы на 2 минуты: пройдись, потянись."),
     "break_end": ("✅ Перерыв закончен", "Возвращайтесь к работе."),
+    "break_done": ("✅ Перерыв засчитан", "Следующие полчаса пошли."),
 }
 
 
