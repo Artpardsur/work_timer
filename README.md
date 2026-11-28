@@ -1,178 +1,139 @@
-# ⏱️ Work Timer — перерывы, разминка и напоминания моргать
+# Work Timer
 
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/downloads/)
-[![Зависимости](https://img.shields.io/badge/зависимости-нет-brightgreen)]()
-[![License](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-13%20passed-brightgreen)]()
+A timer for people who forget to stand up and blink at the computer. It counts work intervals, sends you
+on a break on time, reminds you about your eyes and water, and keeps a daily history of worked time.
+No third-party dependencies: only the Python standard library.
 
-Программа для тех, кто за компьютером забывает встать и перестаёт моргать.
-Отсчитывает рабочие отрезки, вовремя выгоняет на разминку, считает
-отработанное время и ведёт историю по дням.
+<img src="docs/screenshot.png" alt="Work Timer main window: status, countdown, controls, today's stats and settings" width="420">
 
-```
- ┌──────────────────────────────────────────┐
- │              ▶ Работа                    │
- │                                          │
- │                24:17                     │
- │   ████████████████░░░░░░░░░░░░░░░░░░     │
- │                                          │
- │   👁 Моргните — посмотрите вдаль 20 с    │
- │                                          │
- │  [▶ Старт] [⏸ Пауза] [⏹ Стоп] [⏭ …]     │
- └──────────────────────────────────────────┘
-```
+The interface is in Russian.
 
-## ✨ Возможности
+## Features
 
-- **Перерыв засчитывается сам** — 2 минуты без мыши и клавиатуры значат, что
-  вы отошли. Встали раньше напоминания — полчаса начинаются заново; не встали
-  после него — через 5 минут напомнит ещё раз. Закрытая крышка ноутбука тоже
-  считается перерывом, а пока вас нет, таймер молчит
-- **Глаза каждые 20 минут** (правило 20-20-20) и **вода раз в час**
-- **Подсказки в углу экрана**, которые не забирают фокус: можно печатать дальше
-- **Фоновый режим** (`--background`) для автозапуска: таймер стартует сам,
-  окно свёрнуто, крестик только сворачивает
-- **Отметка дела в списке дел** — по желанию, когда за день набралось нужное
-  число перерывов (см. настройки)
-- **Честная пауза** — время паузы не попадает в отработанное
-- **Учёт времени и история по дням** — сколько отработано вчера, позавчера
-- **Два интерфейса**: окно (`gui_app.py`) и консоль (`main.py`)
-- **Никаких зависимостей** — только то, что уже есть в Python
+- **Breaks are detected automatically** (Windows). Two minutes without mouse and keyboard input means you
+  left. If you get up before the reminder, the 30 minutes start again; if you do not get up after it, it
+  repeats in 5 minutes. A closed laptop lid also counts as a break, and the timer stays silent while you
+  are away.
+- **Eyes every 20 minutes** (20-20-20 rule) and **water once an hour**.
+- **Notifications in the screen corner** that do not take focus, so you can keep typing.
+- **Background mode** (`--background`) for autostart: the timer starts by itself, the window is
+  minimised, the close button only minimises it. A second copy does not start.
+- **Pause** is excluded from worked time.
+- **Daily history** of worked time.
+- **Two interfaces**: window (`gui_app.py`) and console (`main.py`).
+- Optional: marks a task as done in a JSON to-do list when the day has enough breaks.
 
-## ⚙️ Установка и запуск
+## Run
 
-Нужен только Python 3.9 или новее — сторонние библиотеки не требуются.
+Python 3.9+.
 
 ```bash
 git clone https://github.com/Artpardsur/work_timer.git
 cd work_timer
 
-python gui_app.py               # оконная версия
-python gui_app.py --background  # сразу в работу, окно свёрнуто
-python main.py                  # консольная версия
+python gui_app.py               # window
+python gui_app.py --background  # start working at once, window minimised
+python main.py                  # console
 ```
 
-### Автозапуск в Windows
-
-Положите в папку автозагрузки (`Win+R` → `shell:startup`) ярлык с объектом
+Autostart on Windows: put a shortcut into the startup folder (`Win+R` → `shell:startup`) with the target
 
 ```text
-pythonw.exe "<путь>\work_timer\gui_app.py" --background
+pythonw.exe "<path>\work_timer\gui_app.py" --background
 ```
 
-и рабочей папкой `<путь>\work_timer`. Вторая копия не запускается: если таймер
-уже работает, новый запуск сразу закрывается.
+and the working folder `<path>\work_timer`.
 
-### Консольные команды
+Console keys: `p` pause/resume, `s` stop/restart, `r` daily report, `h` help, `q` quit.
 
-| Клавиша | Действие |
+## Settings
+
+Set in the window and kept between runs. Values can be fractional: `0.5` is thirty seconds, handy for
+checking without waiting half an hour.
+
+| Setting | Default |
 |---|---|
-| `p` | пауза / продолжить |
-| `s` | стоп / старт заново |
-| `r` | отчёт по дням |
-| `h` | справка |
-| `q` | выход |
+| Stand up every | 30 min |
+| Eyes every | 20 min |
+| Water every (0 = off) | 60 min |
+| Away if no mouse and keyboard input for | 2 min |
+| Repeat "time to stand up" | 5 min |
 
-## ⚙️ Настройки
+Only in `settings.json`:
 
-Задаются прямо в окне и запоминаются между запусками. Значения могут быть
-дробными: `0.5` — это тридцать секунд, удобно, чтобы проверить, не дожидаясь
-получаса.
-
-| Настройка | По умолчанию |
+| Key | What it does |
 |---|---|
-| Вставать каждые | 30 минут |
-| Глаза каждые | 20 минут |
-| Вода каждые (0 — не напоминать) | 60 минут |
-| Отошёл, если без мыши и клавиатуры | 2 минуты |
-| Повтор «пора встать» | 5 минут |
+| `plan_file` | path to a JSON to-do list `{"tasks": [{"date", "project", "done", "note"}]}`; empty = off |
+| `body_breaks` | how many breaks a day mark that day's task of the "Тело" project as done (default 6) |
 
-Только в `settings.json`:
+Input tracking works only on Windows; on other systems a break simply lasts 5 minutes.
+Settings and history are stored in `%LOCALAPPDATA%\WorkTimer\`, so reinstalling does not delete them.
 
-| Ключ | Что делает |
-|---|---|
-| `plan_file` | путь к JSON со списком дел `{"tasks": [{"date", "project", "done", "note"}]}`; пусто — выключено |
-| `body_breaks` | сколько перерывов за день нужно, чтобы отметить дело проекта «Тело» на сегодня (по умолчанию 6) |
+`sounds/blink.wav` is 36.8 seconds long, too long to hear every twenty minutes, so the blink reminder uses
+a short system sound by default; the long one is turned on in the settings.
 
-Слежение за мышью и клавиатурой есть только в Windows; на других системах
-перерыв, как раньше, просто длится 5 минут.
-
-Настройки и история лежат в `%LOCALAPPDATA%\WorkTimer\` — не в папке
-программы, поэтому переустановка их не сотрёт.
-
-> **О звуке.** `sounds/blink.wav` длится 36,8 секунды — это не короткий
-> сигнал, а целый фрагмент. Каждые десять минут такое утомляет, поэтому по
-> умолчанию напоминание о моргании — короткий системный звук. Длинный
-> включается галочкой в настройках.
-
-## 🧱 Структура
+## Structure
 
 ```text
 work_timer/
-├── main.py             # запуск консольной версии
-├── gui_app.py          # оконная версия
-├── WorkTimer.spec      # рецепт сборки exe (PyInstaller)
+├── main.py             console version
+├── gui_app.py          window version (tkinter)
+├── WorkTimer.spec      PyInstaller build recipe
 ├── src/
-│   ├── timer.py        # двигатель: фазы, пауза, отлучки, статистика
-│   ├── idle.py         # сколько секунд без ввода, защита от второй копии
-│   ├── body.py         # отметка дела «Тело» в списке дел
-│   ├── notify.py       # звук и текст напоминаний
-│   └── storage.py      # настройки и итоги по дням
-├── ui/
-│   └── console_ui.py   # консольный интерфейс
+│   ├── timer.py        engine: phases, pause, absences, statistics
+│   ├── idle.py         seconds since last input, single-instance guard
+│   ├── body.py         marking the task in the to-do list
+│   ├── notify.py       reminder sounds and texts
+│   └── storage.py      settings and daily totals
+├── ui/console_ui.py    console interface
 ├── tests/
-│   ├── test_timer.py         # двигатель на подставных часах
-│   ├── test_away.py          # отлучки: перерыв засчитан, напоминания, сон
-│   └── test_body_storage.py  # итоги дня и отметка дела
-└── sounds/             # звуки напоминаний
+│   ├── test_timer.py         engine on a fake clock
+│   ├── test_away.py          absences: break counted, reminders, sleep
+│   └── test_body_storage.py  daily totals and the task mark
+└── sounds/
 ```
 
-Двигатель в `src/timer.py` не знает ни про окно, ни про консоль и не создаёт
-потоков: время двигается вызовом `tick()`, а интерфейс сам решает, как часто
-его звать — из `root.after` или из своего цикла.
+The engine in `src/timer.py` knows nothing about the window or the console and starts no threads: time
+moves forward by calling `tick()`, and the interface decides how often to call it (`root.after` or its
+own loop).
 
-## 🧪 Тесты
+## Tests
 
 ```bash
 pip install pytest
 python -m pytest
 ```
 
-Часы в тестах подставные, поэтому рабочий день прогоняется за миллисекунды —
-проверяются пауза, границы фаз, накопление статистики, то, что частота
-опроса не меняет результат, и отлучки от компьютера (26 проверок).
+The clock in the tests is fake, so a whole working day runs in milliseconds. 26 tests check pause, phase
+boundaries, statistics, that the polling rate does not change the result, and absences from the computer.
 
-## 📦 Сборка exe
+## Build an exe
 
 ```bash
 pip install pyinstaller
 pyinstaller WorkTimer.spec
 ```
 
-Результат — `dist/WorkTimer.exe`, звуки лежат внутри.
+Result: `dist/WorkTimer.exe` with the sounds inside.
 
-## 🛠 Что исправлено во второй версии
+## Fixed in version 2
 
-| Было | Стало |
-|---|---|
-| `gui_app.py` создавал окно, но не вызывал `mainloop()` — программа закрывалась сразу | Окно запускается и работает |
-| Отсчёт крутился через `time.sleep(1)` в главном потоке — окно замирало после первого перерыва | Один поток, `root.after`, интерфейс не блокируется |
-| Модальное окно уведомления останавливало таймер до нажатия «ОК» | Сообщение появляется полосой внутри окна, отсчёт продолжается |
-| Пауза не останавливала отсчёт, а статистика во время паузы показывала ноль | Пауза действительно пауза; проверено тестом |
-| `blink.wav` не проигрывался никогда — условие искало слово, которого нет в заголовке | Звуки привязаны к типу события |
-| Логика таймера была написана дважды — в `src/timer.py` и внутри `gui_app.py` | Один двигатель на оба интерфейса |
-| `playsound==1.3.0` ставился далеко не везде | Зависимостей нет вообще, звук через встроенный `winsound` |
-| Файл зависимостей назывался `requirements` без расширения | `requirements.txt` |
-| В репозитории лежали 30 МБ артефактов PyInstaller | `build/` в `.gitignore` |
-| README описывал трекер задач, которого в коде не было | README описывает то, что программа действительно делает |
+- `gui_app.py` created the window but never called `mainloop()`, so the program closed at once.
+- The countdown used `time.sleep(1)` in the main thread and froze the window; now it is one thread and
+  `root.after`.
+- A modal notification stopped the timer until "OK" was pressed; now the message is a strip inside the
+  window and the countdown continues.
+- Pause did not stop the countdown; now it does, covered by a test.
+- The timer logic was written twice, in `src/timer.py` and in `gui_app.py`; now one engine serves both
+  interfaces.
+- `playsound` did not install everywhere; sound now goes through the built-in `winsound`.
+- 30 MB of PyInstaller artefacts were in the repository; `build/` is now in `.gitignore`.
 
-## 🗺 Планы
+## Plans
 
-- Экспорт истории в CSV
-- Шаги с телефона: засчитывать прогулку без компьютера
+- Export history to CSV
+- Count walks from phone steps
 
-## 📄 Лицензия
+## License
 
-MIT — см. [LICENSE](LICENSE).
-
-Автор: [Artpardsur](https://github.com/Artpardsur)
+MIT, see [LICENSE](LICENSE).
